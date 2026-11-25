@@ -111,4 +111,21 @@ describe('DataViewFilters component', () => {
 
     expect(toggle.textContent).toContain('One');
   });
+
+  it('should show only the active filter when multiple filters share the same title', () => {
+    const { container, getAllByLabelText } = render(
+      <DataViewToolbar
+        filters={
+          <DataViewFilters onChange={mockOnChange} values={{}}>
+            <DataViewTextFilter filterId="advisorStatus" title="Status" ouiaId="AdvisorStatus" />
+            <DataViewTextFilter filterId="vulnerabilityStatus" title="Status" ouiaId="VulnerabilityStatus" />
+          </DataViewFilters>
+        }
+      />
+    );
+
+    expect(getAllByLabelText('Status filter')).toHaveLength(1);
+    expect(container.querySelector('[data-ouia-component-id="AdvisorStatus-input"]')).not.toBeNull();
+    expect(container.querySelector('[data-ouia-component-id="VulnerabilityStatus-input"]')).toBeNull();
+  });
 });

@@ -46,7 +46,7 @@ export const DataViewFilters = <T extends object>({
   defaultActiveFilter,
   ...props
 }: DataViewFiltersProps<T>) => {
-  const [ activeAttributeMenu, setActiveAttributeMenu ] = useState<string>('');
+  const [ activeFilterId, setActiveFilterId ] = useState<string>('');
   const [ isAttributeMenuOpen, setIsAttributeMenuOpen ] = useState(false);
   const attributeToggleRef = useRef<HTMLButtonElement>(null);
   const attributeMenuRef = useRef<HTMLDivElement>(null);
@@ -63,27 +63,26 @@ export const DataViewFilters = <T extends object>({
       isValidElement(child) ? { filterId: String((child.props as any).filterId), title: String((child.props as any).title) } : undefined
     ).filter((item): item is DataViewFilterIdentifiers => !!item), [ childrenHash ]);  // eslint-disable-line react-hooks/exhaustive-deps
 
-  const getDefaultTitle = useCallback(() => {
-    if (defaultActiveFilter) {
-      const match = filterItems.find(item => item.filterId === defaultActiveFilter);
-      if (match) {
-        return match.title;
-      }
+  const getDefaultFilterId = useCallback(() => {
+    if (defaultActiveFilter && filterItems.some(item => item.filterId === defaultActiveFilter)) {
+      return defaultActiveFilter;
     }
-    return filterItems.length > 0 ? filterItems[0].title : '';
+    return filterItems.length > 0 ? filterItems[0].filterId : '';
   }, [ defaultActiveFilter, filterItems ]);
 
   useEffect(() => {
-    if (!activeAttributeMenu || !filterItems.some(item => item.title === activeAttributeMenu)) {
-      setActiveAttributeMenu(getDefaultTitle());
+    if (!activeFilterId || !filterItems.some(item => item.filterId === activeFilterId)) {
+      setActiveFilterId(getDefaultFilterId());
     }
-  }, [ filterItems, getDefaultTitle ]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [ filterItems, getDefaultFilterId ]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     if (values && Object.values(values).every(v => v === '' || v === undefined || (Array.isArray(v) && v.length === 0))) {
-      setActiveAttributeMenu(getDefaultTitle());
+      setActiveFilterId(getDefaultFilterId());
     }
-  }, [ values, getDefaultTitle ]);
+  }, [ values, getDefaultFilterId ]);
+
+  const activeFilterTitle = filterItems.find(item => item.filterId === activeFilterId)?.title ?? '';
 
   const handleClickOutside = (event: MouseEvent) => 
     isAttributeMenuOpen &&
@@ -105,7 +104,7 @@ export const DataViewFilters = <T extends object>({
       isExpanded={isAttributeMenuOpen}
       icon={toggleIcon}
     >
-      {activeAttributeMenu}
+      {activeFilterTitle}
     </MenuToggle>
   );
 
@@ -114,7 +113,7 @@ export const DataViewFilters = <T extends object>({
       ref={attributeMenuRef}
       onSelect={(_ev, itemId) => {
         const selectedItem = filterItems.find(item => item.filterId === itemId);
-        selectedItem && setActiveAttributeMenu(selectedItem.title);
+        selectedItem && setActiveFilterId(selectedItem.filterId);
         setIsAttributeMenuOpen(false);
       }}
     >
@@ -150,7 +149,7 @@ export const DataViewFilters = <T extends object>({
               onChange: (_e: unknown, values: unknown) => void;
               value: unknown;
             }>, {
-              showToolbarItem: activeAttributeMenu === (child.props as any).title,
+              showToolbarItem: activeFilterId === String((child.props as any).filterId),
               onChange: (event, value) => onChange?.((child.props as any).filterId, { [(child.props as any).filterId]: value } as Partial<T>),
               value: values?.[(child.props as any).filterId],
               ...(child.props as any)
