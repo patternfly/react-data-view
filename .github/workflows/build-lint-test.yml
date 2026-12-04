@@ -159,9 +159,10 @@ jobs:
         name: Cache Puppeteer browsers
         with:
           path: ~/.cache/puppeteer
-          key: ${{ runner.os }}-puppeteer-${{ hashFiles('package-lock.json') }}
+          key: ${{ runner.os }}-puppeteer-a11y-${{ hashFiles('package-lock.json') }}
       - name: Install Chrome for Puppeteer
         run: npx puppeteer browsers install chrome
+        working-directory: node_modules/@patternfly/patternfly-a11y
         if: steps.puppeteer-cache.outputs.cache-hit != 'true'
       - name: A11y tests
         run: npm run serve:docs & npm run test:a11y

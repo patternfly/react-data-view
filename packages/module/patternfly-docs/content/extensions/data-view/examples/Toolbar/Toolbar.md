@@ -144,6 +144,18 @@ This example demonstrates the setup and usage of filters within the data view. I
 
 ```
 
+### Grouped filters example
+When filters come from different sources or domains, you can organize them in the attribute menu under labelled headings by passing `groups` to `<DataViewFilters>`. Each group defines a unique `id`, a `label`, and the `filterIds` it contains, in display order. Groups are rendered in the order of the `groups` array and separated by dividers.
+
+- Filters not listed in any group are rendered without a heading. Use `ungroupedPosition` to place them at the `start` (default) or `end` of the menu.
+- Groups with no matching filters are not rendered, and a filter listed in more than one group appears only in the first one.
+- Use `groupLabelHeadingLevel` to set the heading level of group labels so it fits the heading hierarchy of your page (defaults to `h3`).
+- When filters in different groups share the same `title`, pass a distinct `chipTitle` to keep the applied filter labels unambiguous.
+
+```js file="./FiltersGroupedExample.tsx"
+
+```
+
 ### Tree filter example
 This example demonstrates the usage of a tree filter with hierarchical data. The tree filter allows users to select items from a nested structure, making it ideal for categorized or grouped filtering options.
 
