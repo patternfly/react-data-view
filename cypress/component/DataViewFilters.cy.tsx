@@ -112,4 +112,19 @@ describe('DataViewFilters', () => {
     cy.get('[data-ouia-component-id="FiltersExampleHeader-clear-all-filters"]').should('exist').click();
     cy.get('[data-ouia-component-id="DataViewFilters"]').should('contain.text', 'Name');
   });
+
+  it('renders grouped filters and selects a grouped filter', () => {
+    cy.mount(<DataViewToolbarWithState groups={[ { id: 'source', label: 'Source', filterIds: [ 'branch' ] } ]} ungroupedPosition="end" />);
+    cy.get('[data-ouia-component-id="DataViewFilters"] .pf-v6-c-menu-toggle').click();
+
+    cy.get('.pf-v6-c-menu__group h3').should('have.text', 'Source');
+    cy.get('.pf-v6-c-menu__content .pf-v6-c-divider').should('have.length', 1);
+    cy.get('.pf-v6-c-menu__item-text').then(items => {
+      expect(items.toArray().map(item => item.textContent)).to.deep.equal([ 'Branch', 'Name' ]);
+    });
+
+    cy.get('.pf-v6-c-menu__group').contains('Branch').click();
+    cy.get('input[placeholder="Filter by branch"]').should('exist');
+    cy.get('input[placeholder="Filter by name"]').should('not.exist');
+  });
 });

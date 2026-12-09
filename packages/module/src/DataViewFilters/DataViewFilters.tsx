@@ -1,6 +1,6 @@
-import { Children, isValidElement, cloneElement, useMemo, useCallback, useState, useRef, useEffect, ReactElement, ReactNode } from 'react';
+import { Children, Fragment, isValidElement, cloneElement, useMemo, useCallback, useState, useRef, useEffect, ReactElement, ReactNode } from 'react';
 import {
-  Menu, MenuContent, MenuItem, MenuList, MenuToggle, Popper, ToolbarGroup, ToolbarToggleGroup, ToolbarToggleGroupProps,
+  Divider, Menu, MenuContent, MenuGroup, MenuItem, MenuList, MenuToggle, Popper, ToolbarGroup, ToolbarToggleGroup, ToolbarToggleGroupProps,
 } from '@patternfly/react-core';
 import { FilterIcon } from '@patternfly/react-icons';
 
@@ -11,11 +11,61 @@ export interface DataViewFilterOption {
   value: string;
 }
 
+export interface DataViewFilterGroup {
+  /** Unique identifier of the group */
+  id: string;
+  /** Group heading rendered above its filters in the attribute menu */
+  label: ReactNode;
+  /** Filter IDs belonging to the group, in display order */
+  filterIds: string[];
+}
+
 // helper interface to generate attribute menu
 interface DataViewFilterIdentifiers {
   filterId: string;
   title: string;
 }
+
+// helper interface describing a rendered section of the attribute menu
+interface DataViewFilterMenuSection {
+  id: string;
+  label?: ReactNode;
+  items: DataViewFilterIdentifiers[];
+}
+
+/**
+ * Splits filters into attribute menu sections. Groups keep their array order, a filter ID listed in multiple groups
+ * belongs to the first one only, empty groups are dropped and filters not listed in any group form an unlabelled section.
+ */
+const resolveFilterSections = (
+  filterItems: DataViewFilterIdentifiers[],
+  groups: DataViewFilterGroup[],
+  ungroupedPosition: 'start' | 'end'
+): DataViewFilterMenuSection[] => {
+  const itemsById = new Map(filterItems.map(item => [ item.filterId, item ]));
+  const claimed = new Set<string>();
+
+  const groupSections = groups.map(group => ({
+    id: group.id,
+    label: group.label,
+    items: group.filterIds.reduce<DataViewFilterIdentifiers[]>((acc, filterId) => {
+      const item = itemsById.get(filterId);
+      if (item && !claimed.has(filterId)) {
+        claimed.add(filterId);
+        acc.push(item);
+      }
+      return acc;
+    }, [])
+  })).filter(section => section.items.length > 0);
+
+  const ungroupedItems = filterItems.filter(item => !claimed.has(item.filterId));
+  if (ungroupedItems.length === 0) {
+    return groupSections;
+  }
+
+  const ungroupedSection = { id: 'ungrouped', items: ungroupedItems };
+  return ungroupedPosition === 'start' ? [ ungroupedSection, ...groupSections ] : [ ...groupSections, ungroupedSection ];
+};
 
 /** extends ToolbarToggleGroupProps */
 export interface DataViewFiltersProps<T extends object> extends Omit<ToolbarToggleGroupProps, 'toggleIcon' | 'breakpoint' | 'onChange'> {
@@ -33,6 +83,12 @@ export interface DataViewFiltersProps<T extends object> extends Omit<ToolbarTogg
   ouiaId?: string;
   /** Optional filterId to use as the default active filter. Falls back to the first filter when not specified. The active filter resets to this value when all filter values are cleared. */
   defaultActiveFilter?: string;
+  /** Optional groups organizing filters in the attribute menu under labelled headings. Filters not listed in any group are rendered without a heading. */
+  groups?: DataViewFilterGroup[];
+  /** Heading level of the group labels */
+  groupLabelHeadingLevel?: 'h2' | 'h3' | 'h4' | 'h5' | 'h6';
+  /** Position of filters not listed in any group relative to the groups */
+  ungroupedPosition?: 'start' | 'end';
 };
 
 
@@ -44,9 +100,12 @@ export const DataViewFilters = <T extends object>({
   onChange,
   values,
   defaultActiveFilter,
+  groups,
+  groupLabelHeadingLevel = 'h3',
+  ungroupedPosition = 'start',
   ...props
 }: DataViewFiltersProps<T>) => {
-  const [ activeAttributeMenu, setActiveAttributeMenu ] = useState<string>('');
+  const [ activeFilterId, setActiveFilterId ] = useState<string>('');
   const [ isAttributeMenuOpen, setIsAttributeMenuOpen ] = useState(false);
   const attributeToggleRef = useRef<HTMLButtonElement>(null);
   const attributeMenuRef = useRef<HTMLDivElement>(null);
@@ -63,27 +122,31 @@ export const DataViewFilters = <T extends object>({
       isValidElement(child) ? { filterId: String((child.props as any).filterId), title: String((child.props as any).title) } : undefined
     ).filter((item): item is DataViewFilterIdentifiers => !!item), [ childrenHash ]);  // eslint-disable-line react-hooks/exhaustive-deps
 
-  const getDefaultTitle = useCallback(() => {
-    if (defaultActiveFilter) {
-      const match = filterItems.find(item => item.filterId === defaultActiveFilter);
-      if (match) {
-        return match.title;
-      }
+  const getDefaultFilterId = useCallback(() => {
+    if (defaultActiveFilter && filterItems.some(item => item.filterId === defaultActiveFilter)) {
+      return defaultActiveFilter;
     }
-    return filterItems.length > 0 ? filterItems[0].title : '';
+    return filterItems.length > 0 ? filterItems[0].filterId : '';
   }, [ defaultActiveFilter, filterItems ]);
 
   useEffect(() => {
-    if (!activeAttributeMenu || !filterItems.some(item => item.title === activeAttributeMenu)) {
-      setActiveAttributeMenu(getDefaultTitle());
+    if (!activeFilterId || !filterItems.some(item => item.filterId === activeFilterId)) {
+      setActiveFilterId(getDefaultFilterId());
     }
-  }, [ filterItems, getDefaultTitle ]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [ filterItems, getDefaultFilterId ]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     if (values && Object.values(values).every(v => v === '' || v === undefined || (Array.isArray(v) && v.length === 0))) {
-      setActiveAttributeMenu(getDefaultTitle());
+      setActiveFilterId(getDefaultFilterId());
     }
-  }, [ values, getDefaultTitle ]);
+  }, [ values, getDefaultFilterId ]);
+
+  const menuSections = useMemo(
+    () => (groups?.length ? resolveFilterSections(filterItems, groups, ungroupedPosition) : undefined),
+    [ filterItems, groups, ungroupedPosition ]
+  );
+
+  const activeFilterTitle = filterItems.find(item => item.filterId === activeFilterId)?.title ?? '';
 
   const handleClickOutside = (event: MouseEvent) => 
     isAttributeMenuOpen &&
@@ -105,8 +168,18 @@ export const DataViewFilters = <T extends object>({
       isExpanded={isAttributeMenuOpen}
       icon={toggleIcon}
     >
-      {activeAttributeMenu}
+      {activeFilterTitle}
     </MenuToggle>
+  );
+
+  const renderMenuList = (items: DataViewFilterIdentifiers[]) => (
+    <MenuList>
+      {items.map(item => (
+        <MenuItem key={item.filterId} itemId={item.filterId}>
+          {item.title}
+        </MenuItem>
+      ))}
+    </MenuList>
   );
 
   const attributeMenu = (
@@ -114,18 +187,21 @@ export const DataViewFilters = <T extends object>({
       ref={attributeMenuRef}
       onSelect={(_ev, itemId) => {
         const selectedItem = filterItems.find(item => item.filterId === itemId);
-        selectedItem && setActiveAttributeMenu(selectedItem.title);
+        selectedItem && setActiveFilterId(selectedItem.filterId);
         setIsAttributeMenuOpen(false);
       }}
     >
       <MenuContent>
-        <MenuList>
-          {filterItems.map(item => (
-            <MenuItem key={item.filterId} itemId={item.filterId}>
-              {item.title}
-            </MenuItem>
-          ))}
-        </MenuList>
+        {menuSections ? menuSections.map((section, index) => (
+          <Fragment key={section.id}>
+            {index > 0 && <Divider />}
+            {section.label ? (
+              <MenuGroup label={section.label} labelHeadingLevel={groupLabelHeadingLevel}>
+                {renderMenuList(section.items)}
+              </MenuGroup>
+            ) : renderMenuList(section.items)}
+          </Fragment>
+        )) : renderMenuList(filterItems)}
       </MenuContent>
     </Menu>
   );
@@ -150,7 +226,7 @@ export const DataViewFilters = <T extends object>({
               onChange: (_e: unknown, values: unknown) => void;
               value: unknown;
             }>, {
-              showToolbarItem: activeAttributeMenu === (child.props as any).title,
+              showToolbarItem: activeFilterId === String((child.props as any).filterId),
               onChange: (event, value) => onChange?.((child.props as any).filterId, { [(child.props as any).filterId]: value } as Partial<T>),
               value: values?.[(child.props as any).filterId],
               ...(child.props as any)

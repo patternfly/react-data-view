@@ -1,5 +1,356 @@
 // Jest Snapshot v1, https://goo.gl/fbAQLP
 
+exports[`DataViewFilters component filter groups should render correctly 1`] = `
+<div>
+  <div
+    class="pf-v6-c-toolbar"
+    data-ouia-component-id="DataViewToolbar"
+    data-ouia-component-type="PF6/Toolbar"
+    data-ouia-safe="true"
+    id="pf-random-id-:r19:"
+  >
+    <div
+      class="pf-v6-c-toolbar__content"
+    >
+      <div
+        class="pf-v6-c-toolbar__content-section"
+      >
+        <div
+          class="pf-v6-c-toolbar__item"
+        >
+          <div
+            class="pf-v6-c-toolbar__group pf-m-toggle-group pf-m-show-on-xl"
+            data-ouia-component-id="DataViewFilters"
+          >
+            <div
+              class="pf-v6-c-toolbar__toggle"
+            >
+              <button
+                aria-haspopup="false"
+                aria-label="Show Filters"
+                class="pf-v6-c-button pf-m-plain"
+                data-ouia-component-id="OUIA-Generated-Button-plain-:r1b:"
+                data-ouia-component-type="PF6/Button"
+                data-ouia-safe="true"
+                type="button"
+              >
+                <span
+                  class="pf-v6-c-button__icon"
+                >
+                  <svg
+                    aria-hidden="true"
+                    class="pf-v6-svg"
+                    fill="currentColor"
+                    height="1em"
+                    role="img"
+                    width="1em"
+                  >
+                    <svg
+                      class="pf-v6-icon-default"
+                      viewBox="0 0 512 512"
+                    >
+                      <path
+                        d="M487.976 0H24.028C2.71 0-8.047 25.866 7.058 40.971L192 225.941V432c0 7.831 3.821 15.17 10.237 19.662l80 55.98C298.02 518.69 320 507.493 320 487.98V225.941l184.947-184.97C520.021 25.896 509.338 0 487.976 0z"
+                      />
+                    </svg>
+                    <svg
+                      class="pf-v6-icon-rh-ui"
+                      viewBox="0 0 32 32"
+                    >
+                      <path
+                        d="M28.5 2h-25C2.673 2 2 2.673 2 3.5V7c0 .265.105.52.293.707L12 17.414V30a1 1 0 0 0 1.316.949l6-2A1 1 0 0 0 20 28V17.414l9.707-9.707A1 1 0 0 0 30 7V3.5c0-.827-.673-1.5-1.5-1.5ZM28 6.586l-9.707 9.707A1 1 0 0 0 18 17v10.279l-4 1.333V16.999a.997.997 0 0 0-.293-.707L4 6.586V4h24v2.586Z"
+                      />
+                    </svg>
+                  </svg>
+                </span>
+              </button>
+            </div>
+            <div
+              class="pf-v6-c-toolbar__group pf-m-filter-group"
+            >
+              <div>
+                <button
+                  aria-expanded="true"
+                  aria-haspopup="menu"
+                  class="pf-v6-c-menu-toggle pf-m-expanded"
+                  data-ouia-component-id="OUIA-Generated-MenuToggle-:r1d:"
+                  data-ouia-component-type="PF6/MenuToggle"
+                  data-ouia-safe="true"
+                  type="button"
+                >
+                  <span
+                    class="pf-v6-c-menu-toggle__icon"
+                  >
+                    <svg
+                      aria-hidden="true"
+                      class="pf-v6-svg"
+                      fill="currentColor"
+                      height="1em"
+                      role="img"
+                      width="1em"
+                    >
+                      <svg
+                        class="pf-v6-icon-default"
+                        viewBox="0 0 512 512"
+                      >
+                        <path
+                          d="M487.976 0H24.028C2.71 0-8.047 25.866 7.058 40.971L192 225.941V432c0 7.831 3.821 15.17 10.237 19.662l80 55.98C298.02 518.69 320 507.493 320 487.98V225.941l184.947-184.97C520.021 25.896 509.338 0 487.976 0z"
+                        />
+                      </svg>
+                      <svg
+                        class="pf-v6-icon-rh-ui"
+                        viewBox="0 0 32 32"
+                      >
+                        <path
+                          d="M28.5 2h-25C2.673 2 2 2.673 2 3.5V7c0 .265.105.52.293.707L12 17.414V30a1 1 0 0 0 1.316.949l6-2A1 1 0 0 0 20 28V17.414l9.707-9.707A1 1 0 0 0 30 7V3.5c0-.827-.673-1.5-1.5-1.5ZM28 6.586l-9.707 9.707A1 1 0 0 0 18 17v10.279l-4 1.333V16.999a.997.997 0 0 0-.293-.707L4 6.586V4h24v2.586Z"
+                        />
+                      </svg>
+                    </svg>
+                  </span>
+                  <span
+                    class="pf-v6-c-menu-toggle__text"
+                  >
+                    Name
+                  </span>
+                  <span
+                    class="pf-v6-c-menu-toggle__controls"
+                  >
+                    <span
+                      class="pf-v6-c-menu-toggle__toggle-icon"
+                    >
+                      <svg
+                        aria-hidden="true"
+                        class="pf-v6-svg"
+                        fill="currentColor"
+                        height="1em"
+                        role="img"
+                        viewBox="0 0 20 20"
+                        width="1em"
+                      >
+                        <path
+                          d="m17.65 8.76-6.674 5.72a1.496 1.496 0 0 1-.976.365c-.347 0-.694-.122-.978-.366l-6.673-5.72A1 1 0 0 1 3 7h14a1 1 0 0 1 .65 1.76Z"
+                        />
+                      </svg>
+                    </span>
+                  </span>
+                </button>
+                <div
+                  class="pf-v6-c-menu"
+                  data-ouia-component-id="OUIA-Generated-Menu-:r1g:"
+                  data-ouia-component-type="PF6/Menu"
+                  data-ouia-safe="true"
+                  style="position: absolute; left: 0px; top: 0px; z-index: 9999; opacity: 0; transition: opacity 0ms cubic-bezier(.54, 1.5, .38, 1.11); min-width: 0px;"
+                >
+                  <div
+                    class="pf-v6-c-menu__content"
+                  >
+                    <ul
+                      class="pf-v6-c-menu__list"
+                      role="menu"
+                    >
+                      <li
+                        class="pf-v6-c-menu__list-item"
+                        role="none"
+                      >
+                        <button
+                          class="pf-v6-c-menu__item"
+                          role="menuitem"
+                          tabindex="0"
+                          type="button"
+                        >
+                          <span
+                            class="pf-v6-c-menu__item-main"
+                          >
+                            <span
+                              class="pf-v6-c-menu__item-text"
+                            >
+                              Owner
+                            </span>
+                          </span>
+                        </button>
+                      </li>
+                    </ul>
+                    <hr
+                      class="pf-v6-c-divider"
+                    />
+                    <section
+                      class="pf-v6-c-menu__group"
+                    >
+                      <h3
+                        class="pf-v6-c-menu__group-title"
+                      >
+                        Repository
+                      </h3>
+                      <ul
+                        class="pf-v6-c-menu__list"
+                        role="menu"
+                      >
+                        <li
+                          class="pf-v6-c-menu__list-item"
+                          role="none"
+                        >
+                          <button
+                            class="pf-v6-c-menu__item"
+                            role="menuitem"
+                            tabindex="-1"
+                            type="button"
+                          >
+                            <span
+                              class="pf-v6-c-menu__item-main"
+                            >
+                              <span
+                                class="pf-v6-c-menu__item-text"
+                              >
+                                Name
+                              </span>
+                            </span>
+                          </button>
+                        </li>
+                        <li
+                          class="pf-v6-c-menu__list-item"
+                          role="none"
+                        >
+                          <button
+                            class="pf-v6-c-menu__item"
+                            role="menuitem"
+                            tabindex="-1"
+                            type="button"
+                          >
+                            <span
+                              class="pf-v6-c-menu__item-main"
+                            >
+                              <span
+                                class="pf-v6-c-menu__item-text"
+                              >
+                                Branch
+                              </span>
+                            </span>
+                          </button>
+                        </li>
+                      </ul>
+                    </section>
+                    <hr
+                      class="pf-v6-c-divider"
+                    />
+                    <section
+                      class="pf-v6-c-menu__group"
+                    >
+                      <h3
+                        class="pf-v6-c-menu__group-title"
+                      >
+                        Workspace
+                      </h3>
+                      <ul
+                        class="pf-v6-c-menu__list"
+                        role="menu"
+                      >
+                        <li
+                          class="pf-v6-c-menu__list-item"
+                          role="none"
+                        >
+                          <button
+                            class="pf-v6-c-menu__item"
+                            role="menuitem"
+                            tabindex="-1"
+                            type="button"
+                          >
+                            <span
+                              class="pf-v6-c-menu__item-main"
+                            >
+                              <span
+                                class="pf-v6-c-menu__item-text"
+                              >
+                                Workspace
+                              </span>
+                            </span>
+                          </button>
+                        </li>
+                      </ul>
+                    </section>
+                  </div>
+                </div>
+              </div>
+              <div
+                class="pf-v6-c-toolbar__item"
+                data-ouia-component-id="DataViewTextFilter"
+              >
+                <div
+                  class="pf-v6-c-text-input-group"
+                  data-ouia-component-id="DataViewTextFilter-input"
+                >
+                  <div
+                    class="pf-v6-c-text-input-group__main pf-m-icon"
+                  >
+                    <span
+                      class="pf-v6-c-text-input-group__text"
+                    >
+                      <span
+                        class="pf-v6-c-text-input-group__icon"
+                      >
+                        <svg
+                          aria-hidden="true"
+                          class="pf-v6-svg"
+                          fill="currentColor"
+                          height="1em"
+                          role="img"
+                          viewBox="0 0 20 20"
+                          width="1em"
+                        >
+                          <path
+                            d="m18.8 17.21-4.41-4.41A7.906 7.906 0 0 0 16 8c0-4.41-3.59-8-8-8S0 3.59 0 8s3.59 8 8 8c1.73 0 3.42-.57 4.8-1.61l4.41 4.41c.44.44 1.15.44 1.59 0 .44-.44.44-1.15 0-1.59ZM8 14c-3.31 0-6-2.69-6-6s2.69-6 6-6 6 2.69 6 6-2.69 6-6 6Z"
+                          />
+                        </svg>
+                      </span>
+                      <input
+                        aria-label="Name filter"
+                        class="pf-v6-c-text-input-group__text-input"
+                        id="name"
+                        placeholder="Filter by Name"
+                        type="text"
+                        value=""
+                      />
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div
+      class="pf-v6-c-toolbar__content pf-m-hidden"
+      hidden=""
+    >
+      <div
+        class="pf-v6-c-toolbar__group"
+      />
+      <div
+        class="pf-v6-c-toolbar__group pf-m-action-group-inline"
+      >
+        <div
+          class="pf-v6-c-toolbar__item"
+        >
+          <button
+            class="pf-v6-c-button pf-m-link pf-m-inline"
+            data-ouia-component-id="DataViewToolbar-clear-all-filters"
+            data-ouia-component-type="PF6/Button"
+            data-ouia-safe="true"
+            type="button"
+          >
+            <span
+              class="pf-v6-c-button__text"
+            >
+              Clear filters
+            </span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+`;
+
 exports[`DataViewFilters component should render correctly 1`] = `
 <div>
   <div
