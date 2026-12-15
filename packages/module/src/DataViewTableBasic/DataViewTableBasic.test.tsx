@@ -134,6 +134,44 @@ describe('DataViewTable component', () => {
     expect(container.querySelectorAll('tr').length).toBeGreaterThan(0);
   });
 
+  test.each([ false, true ])('indexBy keeps draft with its row after reordering (expandable: %s)', async (isExpandable) => {
+    const user = userEvent.setup();
+    const draftRows = [ 'A', 'B' ].map(id => ({ id, row: [ id, <input key="draft" aria-label={`Draft ${id}`} /> ] }));
+    const expandedRows = [{ rowId: 'A', content: 'Details for A' }];
+    const table = (currentRows: typeof draftRows) => (
+      <DataViewTableBasic columns={[ 'Name', 'Draft' ]} rows={currentRows} indexBy="id"
+        isExpandable={isExpandable} expandedRows={expandedRows} />
+    );
+    const { rerender } = render(table(draftRows));
+
+    await user.type(screen.getByRole('textbox', { name: 'Draft A' }), 'draft');
+    if (isExpandable) {
+      await user.click(screen.getByRole('button', { name: 'Details' }));
+    }
+    rerender(table([ draftRows[1], draftRows[0] ]));
+
+    expect((screen.getByRole('textbox', { name: 'Draft A' }) as HTMLInputElement).value).toBe('draft');
+    expect((screen.getByRole('textbox', { name: 'Draft B' }) as HTMLInputElement).value).toBe('');
+    if (isExpandable) {
+      expect(screen.getByText('Details for A').closest('tr')?.classList.contains('pf-m-expanded')).toBeTruthy();
+    }
+  });
+
+  test.each([ undefined, 'missing' ])('without a resolved indexBy (%s), reconciliation remains positional', async (indexBy) => {
+    const user = userEvent.setup();
+    const draftRows = [ 'A', 'B' ].map(id => ({ id, row: [ id, <input key="draft" aria-label={`Draft ${id}`} /> ] }));
+    const table = (currentRows: typeof draftRows) => (
+      <DataViewTableBasic columns={[ 'Name', 'Draft' ]} rows={currentRows} indexBy={indexBy} />
+    );
+    const { rerender } = render(table(draftRows));
+
+    await user.type(screen.getByRole('textbox', { name: 'Draft A' }), 'draft');
+    rerender(table([ draftRows[1], draftRows[0] ]));
+
+    expect((screen.getByRole('textbox', { name: 'Draft B' }) as HTMLInputElement).value).toBe('draft');
+    expect((screen.getByRole('textbox', { name: 'Draft A' }) as HTMLInputElement).value).toBe('');
+  });
+
   test('compound expandable rows with indexBy: expand button uses row id as key', async () => {
     const user = userEvent.setup();
 

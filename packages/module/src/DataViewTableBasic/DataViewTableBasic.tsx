@@ -74,7 +74,7 @@ export const DataViewTableBasic: FC<DataViewTableBasicProps> = ({
   const renderedRows = useMemo(() => rows.map((row, rowIndex) => {
     const rowIsObject = isDataViewTrObject(row);
 
-    // Resolve the key used for expansion state tracking
+    // Resolve the key used for row identity and expansion state tracking
     const rowKey: string | number = indexBy && rowIsObject && indexBy in row
       ? String((row as unknown as Record<string, unknown>)[indexBy])
       : rowIndex;
@@ -94,7 +94,7 @@ export const DataViewTableBasic: FC<DataViewTableBasicProps> = ({
     const rowExpandableContents = isExpandable ? expandedRows?.filter(matchesRow) : [];
 
     const rowContent = (
-      <Tr key={needsSeparateTbody ? undefined : rowIndex} ouiaId={`${ouiaId}-tr-${rowIndex}`} {...(rowIsObject && row?.props)} isContentExpanded={isRowExpanded} isControlRow>
+      <Tr key={needsSeparateTbody ? undefined : rowKey} ouiaId={`${ouiaId}-tr-${rowIndex}`} {...(rowIsObject && row?.props)} isContentExpanded={isRowExpanded} isControlRow>
         {isSelectable && (
           <Td
             key={`select-${rowIndex}`}
@@ -156,7 +156,7 @@ export const DataViewTableBasic: FC<DataViewTableBasicProps> = ({
 
     if (needsSeparateTbody) {
       return (
-        <Tbody key={rowIndex} isExpanded={isRowExpanded}>
+        <Tbody key={rowKey} isExpanded={isRowExpanded}>
           {rowContent}
           {rowExpandableContents?.map((expandableContent, expandIndex) => (
             <Tr key={`expand-${rowKey}${expandableContent.columnId !== undefined ? `-${expandableContent.columnId}` : `-${expandIndex}`}`} isExpanded={isCompoundExpandable ? isRowExpanded && expandedColIndex === expandableContent.columnId : isRowExpanded}>
