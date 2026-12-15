@@ -172,6 +172,33 @@ describe('DataViewTable component', () => {
     expect((screen.getByRole('textbox', { name: 'Draft A' }) as HTMLInputElement).value).toBe('');
   });
 
+  test.each([ false, true ])('indexBy separates IDs from missing row positions (expandable: %s)', (isExpandable) => {
+    const consoleError = jest.spyOn(console, 'error').mockImplementation(() => undefined);
+    try {
+      const draftRows = [
+        { identity: '1', row: [ <input key="draft" aria-label="ID 1" /> ] },
+        { row: [ <input key="draft" aria-label="Missing ID" /> ] },
+        { identity: undefined, row: [ <input key="draft" aria-label="Undefined 1" /> ] },
+        { identity: undefined, row: [ <input key="draft" aria-label="Undefined 2" /> ] },
+        { identity: null, row: [ <input key="draft" aria-label="Null ID" /> ] },
+        { identity: 'other', row: [ <input key="draft" aria-label="Other ID" /> ] },
+      ];
+      const table = (currentRows: typeof draftRows) => (
+        <DataViewTableBasic columns={[ 'Draft' ]} rows={currentRows} indexBy="identity" isExpandable={isExpandable} />
+      );
+      const { rerender } = render(table(draftRows));
+      const identifiedInput = screen.getByRole('textbox', { name: 'ID 1' });
+      const missingInput = screen.getByRole('textbox', { name: 'Missing ID' });
+      rerender(table([ draftRows[5], draftRows[1], draftRows[2], draftRows[3], draftRows[4], draftRows[0] ]));
+
+      expect(screen.getByRole('textbox', { name: 'ID 1' })).toBe(identifiedInput);
+      expect(screen.getByRole('textbox', { name: 'Missing ID' })).toBe(missingInput);
+      expect(consoleError).not.toHaveBeenCalled();
+    } finally {
+      consoleError.mockRestore();
+    }
+  });
+
   test('compound expandable rows with indexBy: expand button uses row id as key', async () => {
     const user = userEvent.setup();
 
