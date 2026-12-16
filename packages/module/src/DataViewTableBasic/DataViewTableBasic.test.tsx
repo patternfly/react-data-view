@@ -134,6 +134,89 @@ describe('DataViewTable component', () => {
     expect(container.querySelectorAll('tr').length).toBeGreaterThan(0);
   });
 
+  test.each([ false, true ])('indexBy keeps draft with its row after reordering (expandable: %s)', async (isExpandable) => {
+    const user = userEvent.setup();
+    const draftRows = [ 'A', 'B' ].map(id => ({ id, row: [ id, <input key="draft" aria-label={`Draft ${id}`} /> ] }));
+    const expandedRows = [{ rowId: 'A', content: 'Details for A' }];
+    const table = (currentRows: typeof draftRows) => (
+      <DataViewTableBasic columns={[ 'Name', 'Draft' ]} rows={currentRows} indexBy="id"
+        isExpandable={isExpandable} expandedRows={expandedRows} />
+    );
+    const { rerender } = render(table(draftRows));
+
+    await user.type(screen.getByRole('textbox', { name: 'Draft A' }), 'draft');
+    if (isExpandable) {
+      await user.click(screen.getByRole('button', { name: 'Details' }));
+    }
+    rerender(table([ draftRows[1], draftRows[0] ]));
+
+    expect((screen.getByRole('textbox', { name: 'Draft A' }) as HTMLInputElement).value).toBe('draft');
+    expect((screen.getByRole('textbox', { name: 'Draft B' }) as HTMLInputElement).value).toBe('');
+    if (isExpandable) {
+      expect(screen.getByText('Details for A').closest('tr')?.classList.contains('pf-m-expanded')).toBeTruthy();
+    }
+  });
+
+  test.each([ undefined, 'missing' ])('without a resolved indexBy (%s), reconciliation remains positional', async (indexBy) => {
+    const user = userEvent.setup();
+    const draftRows = [ 'A', 'B' ].map(id => ({ id, row: [ id, <input key="draft" aria-label={`Draft ${id}`} /> ] }));
+    const table = (currentRows: typeof draftRows) => (
+      <DataViewTableBasic columns={[ 'Name', 'Draft' ]} rows={currentRows} indexBy={indexBy} />
+    );
+    const { rerender } = render(table(draftRows));
+
+    await user.type(screen.getByRole('textbox', { name: 'Draft A' }), 'draft');
+    rerender(table([ draftRows[1], draftRows[0] ]));
+
+    expect((screen.getByRole('textbox', { name: 'Draft B' }) as HTMLInputElement).value).toBe('draft');
+    expect((screen.getByRole('textbox', { name: 'Draft A' }) as HTMLInputElement).value).toBe('');
+  });
+
+  test.each([ false, true ])('indexBy separates IDs from missing row positions (expandable: %s)', (isExpandable) => {
+    const consoleError = jest.spyOn(console, 'error').mockImplementation(() => undefined);
+    try {
+      const draftRows = [
+        { identity: '1', row: [ <input key="draft" aria-label="ID 1" /> ] },
+        { row: [ <input key="draft" aria-label="Missing ID" /> ] },
+        { identity: undefined, row: [ <input key="draft" aria-label="Undefined 1" /> ] },
+        { identity: undefined, row: [ <input key="draft" aria-label="Undefined 2" /> ] },
+        { identity: null, row: [ <input key="draft" aria-label="Null ID" /> ] },
+        { identity: 'other', row: [ <input key="draft" aria-label="Other ID" /> ] },
+      ];
+      const table = (currentRows: typeof draftRows) => (
+        <DataViewTableBasic columns={[ 'Draft' ]} rows={currentRows} indexBy="identity" isExpandable={isExpandable} />
+      );
+      const { rerender } = render(table(draftRows));
+      const identifiedInput = screen.getByRole('textbox', { name: 'ID 1' });
+      const missingInput = screen.getByRole('textbox', { name: 'Missing ID' });
+      rerender(table([ draftRows[5], draftRows[1], draftRows[2], draftRows[3], draftRows[4], draftRows[0] ]));
+
+      expect(screen.getByRole('textbox', { name: 'ID 1' })).toBe(identifiedInput);
+      expect(screen.getByRole('textbox', { name: 'Missing ID' })).toBe(missingInput);
+      expect(consoleError).not.toHaveBeenCalled();
+    } finally {
+      consoleError.mockRestore();
+    }
+  });
+
+  test.each([ false, true ])('indexBy distinguishes numeric and string IDs after reordering (expandable: %s)', async (isExpandable) => {
+    const user = userEvent.setup();
+    const draftRows = [
+      { recordId: 1, row: [ <input key="draft" aria-label="Numeric ID" /> ] },
+      { recordId: '1', row: [ <input key="draft" aria-label="String ID" /> ] },
+    ];
+    const table = (currentRows: typeof draftRows) => (
+      <DataViewTableBasic columns={[ 'Draft' ]} rows={currentRows} indexBy="recordId" isExpandable={isExpandable} />
+    );
+    const { rerender } = render(table(draftRows));
+
+    await user.type(screen.getByRole('textbox', { name: 'Numeric ID' }), 'draft');
+    rerender(table([ draftRows[1], draftRows[0] ]));
+
+    expect((screen.getByRole('textbox', { name: 'Numeric ID' }) as HTMLInputElement).value).toBe('draft');
+    expect((screen.getByRole('textbox', { name: 'String ID' }) as HTMLInputElement).value).toBe('');
+  });
+
   test('compound expandable rows with indexBy: expand button uses row id as key', async () => {
     const user = userEvent.setup();
 

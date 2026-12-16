@@ -74,10 +74,12 @@ export const DataViewTableBasic: FC<DataViewTableBasicProps> = ({
   const renderedRows = useMemo(() => rows.map((row, rowIndex) => {
     const rowIsObject = isDataViewTrObject(row);
 
-    // Resolve the key used for expansion state tracking
+    // Preserve the existing key used for expansion state tracking
     const rowKey: string | number = indexBy && rowIsObject && indexBy in row
       ? String((row as unknown as Record<string, unknown>)[indexBy])
       : rowIndex;
+    const rowIdentifier = indexBy && rowIsObject ? (row as unknown as Record<string, unknown>)[indexBy] : undefined;
+    const reactKey = rowIdentifier != null ? `id:${typeof rowIdentifier}:${String(rowIdentifier)}` : `index:${rowIndex}`;
 
     const isRowExpanded = expandedRowsState[rowKey] || false;
     const expandedColIndex = expandedColumnIndex[rowKey];
@@ -94,7 +96,7 @@ export const DataViewTableBasic: FC<DataViewTableBasicProps> = ({
     const rowExpandableContents = isExpandable ? expandedRows?.filter(matchesRow) : [];
 
     const rowContent = (
-      <Tr key={needsSeparateTbody ? undefined : rowIndex} ouiaId={`${ouiaId}-tr-${rowIndex}`} {...(rowIsObject && row?.props)} isContentExpanded={isRowExpanded} isControlRow>
+      <Tr key={needsSeparateTbody ? undefined : reactKey} ouiaId={`${ouiaId}-tr-${rowIndex}`} {...(rowIsObject && row?.props)} isContentExpanded={isRowExpanded} isControlRow>
         {isSelectable && (
           <Td
             key={`select-${rowIndex}`}
@@ -156,7 +158,7 @@ export const DataViewTableBasic: FC<DataViewTableBasicProps> = ({
 
     if (needsSeparateTbody) {
       return (
-        <Tbody key={rowIndex} isExpanded={isRowExpanded}>
+        <Tbody key={reactKey} isExpanded={isRowExpanded}>
           {rowContent}
           {rowExpandableContents?.map((expandableContent, expandIndex) => (
             <Tr key={`expand-${rowKey}${expandableContent.columnId !== undefined ? `-${expandableContent.columnId}` : `-${expandIndex}`}`} isExpanded={isCompoundExpandable ? isRowExpanded && expandedColIndex === expandableContent.columnId : isRowExpanded}>
