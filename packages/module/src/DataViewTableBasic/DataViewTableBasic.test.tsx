@@ -199,6 +199,24 @@ describe('DataViewTable component', () => {
     }
   });
 
+  test.each([ false, true ])('indexBy distinguishes numeric and string IDs after reordering (expandable: %s)', async (isExpandable) => {
+    const user = userEvent.setup();
+    const draftRows = [
+      { recordId: 1, row: [ <input key="draft" aria-label="Numeric ID" /> ] },
+      { recordId: '1', row: [ <input key="draft" aria-label="String ID" /> ] },
+    ];
+    const table = (currentRows: typeof draftRows) => (
+      <DataViewTableBasic columns={[ 'Draft' ]} rows={currentRows} indexBy="recordId" isExpandable={isExpandable} />
+    );
+    const { rerender } = render(table(draftRows));
+
+    await user.type(screen.getByRole('textbox', { name: 'Numeric ID' }), 'draft');
+    rerender(table([ draftRows[1], draftRows[0] ]));
+
+    expect((screen.getByRole('textbox', { name: 'Numeric ID' }) as HTMLInputElement).value).toBe('draft');
+    expect((screen.getByRole('textbox', { name: 'String ID' }) as HTMLInputElement).value).toBe('');
+  });
+
   test('compound expandable rows with indexBy: expand button uses row id as key', async () => {
     const user = userEvent.setup();
 

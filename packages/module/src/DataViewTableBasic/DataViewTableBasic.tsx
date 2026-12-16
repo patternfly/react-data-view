@@ -79,7 +79,7 @@ export const DataViewTableBasic: FC<DataViewTableBasicProps> = ({
       ? String((row as unknown as Record<string, unknown>)[indexBy])
       : rowIndex;
     const rowIdentifier = indexBy && rowIsObject ? (row as unknown as Record<string, unknown>)[indexBy] : undefined;
-    const reactKey = rowIdentifier != null ? `id:${String(rowIdentifier)}` : `index:${rowIndex}`;
+    const reactKey = rowIdentifier != null ? `id:${typeof rowIdentifier}:${String(rowIdentifier)}` : `index:${rowIndex}`;
 
     const isRowExpanded = expandedRowsState[rowKey] || false;
     const expandedColIndex = expandedColumnIndex[rowKey];
